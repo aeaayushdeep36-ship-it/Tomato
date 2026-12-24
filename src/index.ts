@@ -15,14 +15,26 @@ import type { DispatchQueueMessage, Env } from './types.ts';
 
 const app = new Hono<AppEnv>();
 
-// Request ID + Server-Timing telemetry headers on every route.
+const SAFE_REQUEST_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+// Request ID + Server-Timing telemetry + defensive security headers on every route.
 app.use('*', async (c, next) => {
   const start = Date.now();
-  const requestId = c.req.header('X-Request-Id') ?? `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const incomingId = c.req.header('X-Request-Id')?.trim();
+  const requestId =
+    incomingId && SAFE_REQUEST_ID_RE.test(incomingId)
+      ? incomingId
+      : `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
   c.set('requestId', requestId);
   await next();
   c.header('X-Request-Id', requestId);
   c.header('Server-Timing', `total;dur=${Date.now() - start}`);
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'no-referrer');
+  c.header('X-Frame-Options', 'DENY');
+  if (c.req.path.startsWith('/api/') && !c.res.headers.has('Cache-Control')) {
+    c.header('Cache-Control', 'no-store');
+  }
 });
 
 app.onError((err, c) => errorResponse(c, err));

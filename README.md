@@ -43,13 +43,26 @@ npm test               # Unit + G1 concurrency race tests
 npm run dev            # Run local Cloudflare Worker
 ```
 
-### Running the G2 Load Simulator (200 Orders, 100 Moving Riders)
+### Running the Verification & Load Suites
 
 ```bash
-BASE_URL=<your-local-or-deployed-url> npm run simulate
+BASE_URL=<your-local-or-deployed-url> npx tsx scripts/smoke.ts        # End-to-end smoke test
+BASE_URL=<your-local-or-deployed-url> npx tsx scripts/adversarial.ts  # 41-case adversarial security & race suite
+BASE_URL=<your-local-or-deployed-url> npx tsx scripts/day-to-day.ts   # 18-case real-world operational suite
+BASE_URL=<your-local-or-deployed-url> npm run simulate                # 200–300 orders, 100 moving riders load test
 ```
 
+## Documentation
+
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — System architecture, data flows, fencing invariants, and scaling design
+- [`DEPLOYMENT.md`](./DEPLOYMENT.md) — Cloudflare Workers, Neon PostgreSQL, Upstash Redis, and Groq deployment runbook
+- [`TESTING.md`](./TESTING.md) — Full breakdown of all 4 verification suites and observed pass metrics
+- [`.dev.vars.example`](./.dev.vars.example) — Local environment variable template
+- [`LICENSE`](./LICENSE) — MIT License
+
 ## Deployment (Cloudflare Workers)
+
+See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the complete runbook. Quick reference:
 
 ```bash
 npx wrangler queues create tomato-live-dispatch
@@ -58,6 +71,7 @@ npx wrangler secret put UPSTASH_REDIS_REST_URL
 npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
 npx wrangler secret put GROQ_API_KEY
 npx wrangler secret put JWT_SECRET
+npx wrangler secret put PAYMENT_WEBHOOK_SECRET
 npm run deploy
 ```
 
@@ -65,4 +79,4 @@ npm run deploy
 
 1. **Preventing Double Assignment:** All dispatch offers, acceptances, timeouts, and cancellations execute inside `DispatchCoordinatorDO`'s single-threaded `ctx.storage.transactionSync()`. Every offer carries a monotonic `dispatch_epoch`, and acceptance requires `offer.status = 'OFFERED'`, `offer.epoch = order.current_epoch`, `expires_at_ms > now`, `order.assigned_rider_id IS NULL`, and `rider.active_orders < rider.capacity`.
 2. **Rider Accepting After 30s Timeout:** The persisted Min-Heap `alarm()` expires the offer, bumps `order.current_epoch`, and cascades to the next rider. A late accept fails the atomic fencing guard and returns `409 Conflict` (`OFFER_EXPIRED`) with `current_epoch` and `expired_at_ms` without affecting the new offer.
-3. **Scaling Location Writes:** 5-second rider pings go straight to Upstash Redis via a single `/pipeline` (`GEOADD` + `ZADD` + `HSET`), never touching PostgreSQL or Durable Object SQLite. Riders silent >60s are filtered out of `GEOSEARCH` and evicted lazily on sweep.
+3. **Scaling Location Writes:** 5-second rider pings go straight to Upstash Redis via a single `/pipeline` (`GEOADD` + `ZADD` + `HSET`), never touching PostgreSQL or Durable Object SQLite. GPS spikes (`> 120 km/h`) are rejected before updating coordinates or broadcasting SSE, and riders silent >60s are filtered out of `GEOSEARCH` and evicted lazily on sweep.

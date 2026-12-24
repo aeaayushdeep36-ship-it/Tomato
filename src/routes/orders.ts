@@ -109,10 +109,17 @@ orderRoutes.post('/', requireAuth(), rateLimit({ bucket: 'orders_create', limit:
       throw new AppError(404, 'RESTAURANT_NOT_FOUND', `Restaurant ${data.restaurant_id} not found`);
     }
 
-    const pickupLat = data.pickup_lat ?? restaurant.lat ?? 19.2056;
-    const pickupLng = data.pickup_lng ?? restaurant.lng ?? 72.8698;
-    const dropoffLat = data.dropoff_lat ?? customer?.lat ?? pickupLat + 0.01;
-    const dropoffLng = data.dropoff_lng ?? customer?.lng ?? pickupLng + 0.01;
+    const pickupLat = data.pickup_lat ?? restaurant.lat;
+    const pickupLng = data.pickup_lng ?? restaurant.lng;
+    if (pickupLat === null || pickupLng === null) {
+      throw new AppError(
+        400,
+        'MISSING_COORDINATES',
+        'Pickup coordinates are required when the restaurant has no stored location',
+      );
+    }
+    const dropoffLat = data.dropoff_lat ?? customer?.lat ?? Number((pickupLat + 0.01).toFixed(6));
+    const dropoffLng = data.dropoff_lng ?? customer?.lng ?? Number((pickupLng + 0.01).toFixed(6));
 
     const orderId = `ord_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
     const order = await createOrderAndCompleteIdempotency(sql, {
@@ -217,18 +224,21 @@ orderRoutes.post('/:id/status', requireAuth(), async (c) => {
     }
     const cancelJson = (await cancelRes.json()) as { epoch?: number };
     dispatchEpoch = Math.max(dispatchEpoch, cancelJson.epoch ?? 0);
-  } else if (nextStatus === 'PICKED_UP') {
-    await doStub.fetch('https://dispatch-coordinator/picked-up', {
+  } else if (nextStatus === 'PICKED_UP' || nextStatus === 'DELIVERED') {
+    const doPath = nextStatus === 'PICKED_UP' ? '/picked-up' : '/delivered';
+    const doRes = await doStub.fetch(`https://dispatch-coordinator${doPath}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order_id: orderId }),
     });
-  } else if (nextStatus === 'DELIVERED') {
-    await doStub.fetch('https://dispatch-coordinator/delivered', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ order_id: orderId }),
-    });
+    if (!doRes.ok) {
+      const errBody = (await doRes.json().catch(() => ({}))) as { error?: { code?: string; message?: string } };
+      throw new AppError(
+        409,
+        errBody.error?.code ?? 'DISPATCH_STATE_SYNC_FAILED',
+        errBody.error?.message ?? `Dispatch coordinator rejected ${nextStatus} transition`,
+      );
+    }
   }
 
   const updated = await transitionOrderStatus(sql, {

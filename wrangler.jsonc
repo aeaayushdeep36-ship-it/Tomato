@@ -6,7 +6,6 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "ENABLE_EVAL_ENDPOINTS": "true",
-    "PAYMENT_WEBHOOK_SECRET": "whsec_aiopen_r2_test",
     "TRACKING_SHARD_COUNT": "4",
     "GROQ_PRIMARY_MODEL": "openai/gpt-oss-20b",
     "GROQ_FALLBACK_MODEL": "qwen/qwen3.8-27b",

@@ -5,7 +5,7 @@ import { verifyWebhookSignature } from '../lib/crypto.ts';
 import { createDb, processPaymentWebhookIdempotent } from '../lib/db.ts';
 import { AppError } from '../lib/errors.ts';
 import type { TrackingEvent } from '../types.ts';
-import type { AppEnv } from './auth.ts';
+import { type AppEnv, requireSecret } from './auth.ts';
 
 const webhookSchema = z.object({
   id: z.string().min(1),
@@ -22,7 +22,7 @@ paymentRoutes.post('/webhook', async (c) => {
   // Always read raw bytes BEFORE JSON parsing so HMAC-SHA256 matches exact wire payload.
   const rawBody = await c.req.text();
   const signature = c.req.header('X-Signature');
-  const secret = c.env.PAYMENT_WEBHOOK_SECRET || 'whsec_aiopen_r2_test';
+  const secret = requireSecret(c.env.PAYMENT_WEBHOOK_SECRET, 'PAYMENT_WEBHOOK_SECRET');
 
   const check = await verifyWebhookSignature(rawBody, signature, secret);
   if (!check.valid) {

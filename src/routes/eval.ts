@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { signJwt } from '../lib/crypto.ts';
 import { createDb, insertActorsBatch, type SeedActorRow } from '../lib/db.ts';
 import { AppError } from '../lib/errors.ts';
+import { rateLimit } from '../lib/ratelimit.ts';
 import { seedRidersPipeline } from '../lib/redis.ts';
-import { type AppEnv, getDispatchCoordinatorStub } from './auth.ts';
+import { type AppEnv, getDispatchCoordinatorStub, requireSecret } from './auth.ts';
 
 const evalActorsSchema = z.object({
   riders: z.number().int().min(0).max(500).default(0),
@@ -23,7 +24,7 @@ function jitterCoord(base: number, maxDeltaDeg = 0.012): number {
 
 export const evalRoutes = new Hono<AppEnv>();
 
-evalRoutes.post('/actors', async (c) => {
+evalRoutes.post('/actors', rateLimit({ bucket: 'eval_actors', limit: 30, windowSec: 60 }), async (c) => {
   if (c.env.ENABLE_EVAL_ENDPOINTS !== 'true') {
     throw new AppError(403, 'EVAL_DISABLED', 'Eval endpoints are disabled on this deployment');
   }
@@ -37,7 +38,7 @@ evalRoutes.post('/actors', async (c) => {
 
   const { riders: riderCount, restaurants: restCount, customers: custCount, near, rider_capacity } =
     parsed.data;
-  const jwtSecret = c.env.JWT_SECRET || 'tomato_live_dev_jwt_secret';
+  const jwtSecret = requireSecret(c.env.JWT_SECRET, 'JWT_SECRET');
   const batchTag = crypto.randomUUID().replace(/-/g, '').slice(0, 8);
 
   const dbRows: SeedActorRow[] = [];

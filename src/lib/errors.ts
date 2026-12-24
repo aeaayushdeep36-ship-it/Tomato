@@ -33,12 +33,18 @@ export function errorResponse(c: Context, err: unknown): Response {
       err.status,
     );
   }
-  const message = err instanceof Error ? err.message : 'Internal server error';
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      request_id: requestId,
+      message: err instanceof Error ? err.message : String(err),
+    }),
+  );
   return c.json(
     {
       error: {
         code: 'INTERNAL_ERROR',
-        message,
+        message: 'Internal server error',
         request_id: requestId,
       },
     },

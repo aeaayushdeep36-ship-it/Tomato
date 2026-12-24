@@ -1,0 +1,26 @@
+# Tomato Live — Local Development Environment Variables
+# Copy this file to `.dev.vars` and fill in your own credentials.
+# Never commit `.dev.vars` to Git (it is ignored by `.gitignore`).
+
+# Neon PostgreSQL connection string (serverless HTTP/WebSocket driver)
+DATABASE_URL="postgresql://<user>:<password>@<neon-host>/<dbname>?sslmode=require"
+
+# Upstash Redis REST API credentials
+UPSTASH_REDIS_REST_URL="https://<your-upstash-instance>.upstash.io"
+UPSTASH_REDIS_REST_TOKEN="<your-upstash-rest-token>"
+
+# Groq API key for grounded AI support (`POST /api/support/ask`)
+GROQ_API_KEY="gsk_<your-groq-api-key>"
+
+# HS256 JWT signing secret (use a strong random 32+ byte string in production)
+JWT_SECRET="replace-with-a-strong-random-jwt-secret"
+
+# HMAC-SHA256 secret for `POST /api/payments/webhook` (`X-Signature: t=<unix>,v1=<hex>`)
+PAYMENT_WEBHOOK_SECRET="whsec_aiopen_r2_test"
+
+# Optional overrides (defaults are configured in wrangler.jsonc)
+ENABLE_EVAL_ENDPOINTS="true"
+TRACKING_SHARD_COUNT="4"
+GROQ_PRIMARY_MODEL="openai/gpt-oss-20b"
+GROQ_FALLBACK_MODEL="qwen/qwen3.8-27b"
+GROQ_TERTIARY_MODEL="openai/gpt-oss-120b"

@@ -18,6 +18,15 @@ export function getDispatchCoordinatorStub(env: Env): DurableObjectStub {
   return env.DISPATCH_COORDINATOR.get(id);
 }
 
+export function requireSecret(value: string | undefined, name: string): string {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    console.error(JSON.stringify({ level: 'error', event: 'MISCONFIGURED_SECRET', secret: name }));
+    throw new AppError(500, 'MISCONFIGURED_SECRET', 'Server security configuration is incomplete');
+  }
+  return trimmed;
+}
+
 export function requireAuth(options?: { allowQueryToken?: boolean }): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const authHeader = c.req.header('Authorization');
@@ -32,7 +41,7 @@ export function requireAuth(options?: { allowQueryToken?: boolean }): Middleware
       throw new AppError(401, 'UNAUTHORIZED', 'Missing Bearer token');
     }
 
-    const secret = c.env.JWT_SECRET || 'tomato_live_dev_jwt_secret';
+    const secret = requireSecret(c.env.JWT_SECRET, 'JWT_SECRET');
     const actor = await verifyJwt(token, secret);
     if (!actor) {
       throw new AppError(401, 'UNAUTHORIZED', 'Invalid or expired JWT');
