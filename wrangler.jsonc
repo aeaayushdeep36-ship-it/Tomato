@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tomato-live",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ENABLE_EVAL_ENDPOINTS": "true",
+    "PAYMENT_WEBHOOK_SECRET": "whsec_aiopen_r2_test",
+    "TRACKING_SHARD_COUNT": "4",
+    "GROQ_PRIMARY_MODEL": "openai/gpt-oss-20b",
+    "GROQ_FALLBACK_MODEL": "qwen/qwen3.8-27b",
+    "GROQ_TERTIARY_MODEL": "openai/gpt-oss-120b"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DISPATCH_COORDINATOR",
+        "class_name": "DispatchCoordinatorDO"
+      },
+      {
+        "name": "TRACKING_HUB",
+        "class_name": "TrackingHubDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DispatchCoordinatorDO", "TrackingHubDO"]
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "DISPATCH_QUEUE",
+        "queue": "tomato-live-dispatch"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "tomato-live-dispatch",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1,
+        "max_retries": 3
+      }
+    ]
+  }
+}
