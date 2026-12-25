@@ -60,21 +60,6 @@ BASE_URL=<your-local-or-deployed-url> npm run simulate                # 200–30
 - [`.dev.vars.example`](./.dev.vars.example) — Local environment variable template
 - [`LICENSE`](./LICENSE) — MIT License
 
-## Deployment (Cloudflare Workers)
-
-See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the complete runbook. Quick reference:
-
-```bash
-npx wrangler queues create tomato-live-dispatch
-npx wrangler secret put DATABASE_URL
-npx wrangler secret put UPSTASH_REDIS_REST_URL
-npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
-npx wrangler secret put GROQ_API_KEY
-npx wrangler secret put JWT_SECRET
-npx wrangler secret put PAYMENT_WEBHOOK_SECRET
-npm run deploy
-```
-
 ## Walkthrough Quick Reference
 
 1. **Preventing Double Assignment:** All dispatch offers, acceptances, timeouts, and cancellations execute inside `DispatchCoordinatorDO`'s single-threaded `ctx.storage.transactionSync()`. Every offer carries a monotonic `dispatch_epoch`, and acceptance requires `offer.status = 'OFFERED'`, `offer.epoch = order.current_epoch`, `expires_at_ms > now`, `order.assigned_rider_id IS NULL`, and `rider.active_orders < rider.capacity`.
