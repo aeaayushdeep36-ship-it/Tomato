@@ -42,7 +42,7 @@ async function main() {
       riders: 3,
       restaurants: 1,
       customers: 1,
-      near: { lat: 19.2056, lng: 72.8698 },
+      near: { lat: 18.9067, lng: 72.8147 },
       rider_capacity: 2,
     }),
   });
@@ -152,7 +152,7 @@ async function main() {
   const ping = await j(`/api/riders/${assignedRider.id}/location`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${assignedRider.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lat: 19.206, lng: 72.87 }),
+    body: JSON.stringify({ lat: 18.907, lng: 72.815 }),
   });
   const fetched = await j(`/api/orders/${orderId}`, { headers: { Authorization: `Bearer ${cust.token}` } });
   console.log('8. PING:', ping.status, 'GET ORDER:', fetched.status, 'rider:', fetched.body.rider_id, 'eta_sec:', fetched.body.eta_sec);

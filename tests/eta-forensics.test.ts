@@ -33,11 +33,15 @@ describe('Decomposed ETA, EWMA Spike Filter & Forensic Delay Attribution', () =>
     updated_at: '2026-12-24T17:12:00.000Z',
   };
 
-  it('rejects GPS teleport spikes (>120 km/h) in EWMA speed calculation', () => {
+  it('rejects GPS teleport spikes (>120 km/h) including rapid sub-500ms teleports', () => {
     const t0 = 1_700_000_000_000;
     const spike = updateEwmaSpeedMps(6.5, 19.2, 72.8, t0, 19.3, 72.8, t0 + 5_000);
     expect(spike.spikeRejected).toBe(true);
     expect(spike.speedMps).toBe(6.5);
+
+    const rapidTeleport = updateEwmaSpeedMps(6.5, 19.2, 72.8, t0, 19.65, 73.25, t0 + 200);
+    expect(rapidTeleport.spikeRejected).toBe(true);
+    expect(rapidTeleport.speedMps).toBe(6.5);
   });
 
   it('computes sensible decomposed ETA that decreases as rider approaches dropoff', () => {

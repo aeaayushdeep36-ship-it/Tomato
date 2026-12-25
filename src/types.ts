@@ -99,6 +99,7 @@ export interface TrackingEvent {
 }
 
 export interface Env {
+  ASSETS?: Fetcher;
   DISPATCH_COORDINATOR: DurableObjectNamespace;
   TRACKING_HUB: DurableObjectNamespace;
   DISPATCH_QUEUE: Queue<DispatchQueueMessage>;

@@ -115,7 +115,7 @@ async function run() {
           body: webhookPayload,
         });
 
-        await api(`/api/orders/${orderId}/status`, {
+        const readyRes = await api(`/api/orders/${orderId}/status`, {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${rest.token}`,
@@ -123,6 +123,10 @@ async function run() {
           },
           body: JSON.stringify({ status: 'READY' }),
         });
+        if (readyRes.status !== 200) {
+          console.error(`Order ${orderId} READY failed (${readyRes.status}):`, readyRes.body);
+          return;
+        }
       }),
     );
   }

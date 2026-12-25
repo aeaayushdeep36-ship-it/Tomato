@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev:api": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "deploy": "npm run build:web && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "migrate": "tsx scripts/migrate.ts",
-    "simulate": "tsx scripts/simulate.ts"
+    "simulate": "tsx scripts/simulate.ts",
+    "verify:live": "tsx scripts/verify-live.ts",
+    "verify:e2e": "tsx scripts/e2e-browser.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

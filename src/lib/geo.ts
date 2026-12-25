@@ -41,6 +41,9 @@ export function updateEwmaSpeedMps(
   const distM = haversineMeters(prevLat, prevLng, lat, lng);
   const dtSec = (tsMs - prevTsMs) / 1000;
   if (dtSec < 0.5) {
+    if (distM > 5_000) {
+      return { speedMps: baseSpeed, movedMeters: 0, spikeRejected: true };
+    }
     return { speedMps: baseSpeed, movedMeters: distM, spikeRejected: false };
   }
 

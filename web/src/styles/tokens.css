@@ -1,0 +1,367 @@
+/* Tomato Live v2 — Warm Heirloom Editorial Design System
+ * Editorial Warm Paper & Dark Espresso tokens with strict WCAG AA contrast.
+ */
+
+:root {
+  /* Light Editorial Surfaces */
+  --tl-parchment: #faf5ec;
+  --tl-paper: #fffdf9;
+  --tl-linen: #f2eae0;
+  --tl-plate-ring: #e8ddd0;
+  --tl-scrim: rgba(28, 22, 19, 0.45);
+
+  /* Ink Hierarchy (Light) */
+  --tl-ink: #1c1613;
+  --tl-ink-secondary: #3b2e26;
+  --tl-ink-muted: #59483d;
+  --tl-border: #1c1613;
+  --tl-border-soft: #c9beb0;
+  --tl-border-ui: #7d7066;
+
+  /* Dark Espresso Surfaces (Rider Dispatch Desk) */
+  --tl-espresso: #1c1613;
+  --tl-espresso-card: #261e1a;
+  --tl-espresso-elev: #312722;
+  --tl-espresso-ink: #fffdf9;
+  --tl-espresso-body: #faf5ec;
+  --tl-espresso-muted: #c9bfb3;
+  --tl-espresso-border: #918276;
+
+  /* Editorial Accents */
+  --tl-vermilion: #c93118;
+  --tl-vermilion-hover: #a82610;
+  --tl-vermilion-dark-text: #ff6e52;
+  --tl-basil: #245434;
+  --tl-basil-wash: #e9f3ec;
+  --tl-mint-dark: #5edb96;
+  --tl-saffron: #e59f10;
+  --tl-saffron-wash: #fef5de;
+  --tl-amber-kds: #8a4b08;
+  --tl-cobalt-kds: #1d4e89;
+  --tl-sky-dark: #7cc4fa;
+  --tl-gold-dark: #f5b942;
+  --tl-spike-dark: #ff7a66;
+
+  /* Typography */
+  --tl-font-display: 'Cabinet Grotesk', system-ui, -apple-system, sans-serif;
+  --tl-font-body: 'Satoshi', system-ui, -apple-system, sans-serif;
+  --tl-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Hard Stamp Elevation & Cutout Shadow */
+  --tl-shadow-stamp: 2px 3px 0 #1c1613;
+  --tl-shadow-stamp-lg: 4px 5px 0 #1c1613;
+  --tl-shadow-cutout: drop-shadow(0 18px 24px rgba(28, 22, 19, 0.22));
+
+  /* Radii */
+  --tl-radius-sm: 2px;
+  --tl-radius-md: 6px;
+  --tl-radius-card: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--tl-parchment);
+  color: var(--tl-ink);
+  font-family: var(--tl-font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tl-vermilion);
+  outline-offset: 2px;
+}
+
+.tl-mono {
+  font-family: var(--tl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-display {
+  font-family: var(--tl-font-display);
+  letter-spacing: -0.025em;
+}
+
+/* 180x180 tiled SVG paper grain at 2.5% opacity */
+.tl-paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Double-rule editorial divider */
+.tl-double-rule {
+  border: 0;
+  height: 5px;
+  border-top: 1.5px solid var(--tl-ink);
+  border-bottom: 1px solid var(--tl-ink);
+  margin: 0;
+}
+
+/* Hard-stamp card & button primitives */
+.tl-card {
+  background-color: var(--tl-paper);
+  border: 1.5px solid var(--tl-border);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-stamp);
+}
+
+.tl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--tl-border);
+  border-radius: var(--tl-radius-sm);
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.1;
+  cursor: pointer;
+  background-color: var(--tl-paper);
+  color: var(--tl-ink);
+  box-shadow: var(--tl-shadow-stamp);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.tl-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 #1c1613;
+}
+
+.tl-btn:active:not(:disabled) {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 #1c1613;
+}
+
+.tl-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.tl-btn-primary {
+  background-color: var(--tl-vermilion);
+  color: var(--tl-paper);
+  border-color: var(--tl-ink);
+}
+
+.tl-btn-primary:hover:not(:disabled) {
+  background-color: var(--tl-vermilion-hover);
+}
+
+.tl-btn-espresso {
+  background-color: var(--tl-ink);
+  color: var(--tl-paper);
+  border-color: var(--tl-ink);
+}
+
+.tl-btn-saffron {
+  background-color: var(--tl-saffron);
+  color: var(--tl-ink);
+  border-color: var(--tl-ink);
+}
+
+/* Circular ceramic-plate food cutout frame */
+.tl-plate-cutout {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--tl-paper);
+  outline: 1.5px solid var(--tl-ink);
+  background-color: var(--tl-plate-ring);
+  filter: var(--tl-shadow-cutout);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tl-plate-cutout img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tl-dish-card:hover .tl-plate-cutout {
+  transform: scale(1.05) rotate(2deg);
+}
+
+/* Perforated thermal receipt wrapper */
+.tl-receipt-wrap {
+  filter: drop-shadow(2px 3px 0 #1c1613);
+}
+
+.tl-receipt {
+  position: relative;
+  background-color: var(--tl-paper);
+  border-left: 1.5px solid var(--tl-ink);
+  border-right: 1.5px solid var(--tl-ink);
+  padding: 20px 18px;
+}
+
+.tl-receipt-edge-top,
+.tl-receipt-edge-bottom {
+  height: 10px;
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: 16px 10px;
+}
+
+.tl-receipt-edge-top {
+  background-image: radial-gradient(circle at 8px 0, transparent 5px, #fffdf9 5.5px);
+}
+
+.tl-receipt-edge-bottom {
+  background-image: radial-gradient(circle at 8px 10px, transparent 5px, #fffdf9 5.5px);
+}
+
+/* Marquee Ticker */
+.tl-marquee-shell {
+  background-color: var(--tl-espresso);
+  color: var(--tl-parchment);
+  border-top: 1.5px solid var(--tl-ink);
+  border-bottom: 1.5px solid var(--tl-ink);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tl-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 32px;
+  padding: 10px 0;
+  animation: tl-marquee 28s linear infinite;
+}
+
+.tl-marquee-shell:hover .tl-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes tl-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Editorial Sharp Filter Tabs */
+.tl-tab {
+  border: 1.5px solid var(--tl-border);
+  border-radius: 2px;
+  background-color: var(--tl-paper);
+  color: var(--tl-ink);
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tl-tab[aria-pressed='true'],
+.tl-tab[aria-selected='true'] {
+  background-color: var(--tl-ink);
+  color: var(--tl-paper);
+}
+
+/* Container & Grid utilities */
+.tl-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.tl-dish-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 38px 20px;
+}
+
+.tl-kds-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.tl-split-customer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.tl-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.tl-kitchen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1080px) {
+  .tl-dish-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tl-kitchen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tl-hero-grid,
+  .tl-split-customer,
+  .tl-kds-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .tl-dish-grid,
+  .tl-kitchen-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-marquee-track {
+    animation: none;
+  }
+  .tl-plate-cutout,
+  .tl-btn {
+    transition: none;
+  }
+  .tl-dish-card:hover .tl-plate-cutout {
+    transform: none;
+  }
+}

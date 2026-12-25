@@ -6,3 +6,4 @@ dist/
 .env.*
 !.dev.vars.example
 *.log
+Microsoft/
